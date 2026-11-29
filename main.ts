@@ -38,6 +38,16 @@ function jpegSize(buf: Buffer): { width: number; height: number } | null {
   return null;
 }
 
+// Pre-copy validation: fail fast with a clear error before copying anything.
+let preBytes: number;
+try {
+  preBytes = statSync(SRC).size;
+} catch {
+  throw new Error('main.ts: entry.png is missing beside main.ts (cannot stat entry.png)');
+}
+if (preBytes === 0) throw new Error('main.ts: entry.png is empty (0 bytes)');
+if (preBytes > MAX_BYTES) throw new Error(`main.ts: entry.png is ${preBytes.toLocaleString('en-US')} bytes, over the 1 MiB limit (${MAX_BYTES.toLocaleString('en-US')} bytes)`);
+
 const bytes = statSync(SRC).size;
 const data = readFileSync(SRC);
 const size = pngSize(data) ?? jpegSize(data);
